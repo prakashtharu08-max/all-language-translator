@@ -64,11 +64,15 @@ body::before {
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border-bottom: 1px solid var(--glass-border);
-  transition: var(--transition);
+  transition: var(--transition), transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateY(0);
 }
 .navbar.scrolled {
   background: rgba(255, 255, 255, 0.98);
   box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+}
+.navbar.navbar-hidden {
+  transform: translateY(-110%);
 }
 .nav-container {
   max-width: 1280px; margin: 0 auto;
@@ -108,9 +112,9 @@ body::before {
 ============================================ */
 .hero {
   position: relative;
-  min-height: 5px;
+  min-height: 0;
   display: flex; align-items: center; justify-content: center;
-  text-align: center; padding: 80px 24px 10px;
+  text-align: center; padding: 74px 24px 4px;
   overflow: hidden;
 }
 .hero-bg { position: absolute; inset: 0; z-index: 0; }
@@ -143,9 +147,9 @@ body::before {
   display: inline-flex; align-items: center; gap: 8px;
   background: rgba(124,58,237,0.15);
   border: 1px solid rgba(124,58,237,0.35);
-  color: var(--primary-light); font-size: 12px; font-weight: 600;
-  padding: 6px 18px; border-radius: 100px;
-  margin-bottom: 22px; letter-spacing: 0.5px;
+  color: var(--primary-light); font-size: 11px; font-weight: 600;
+  padding: 5px 14px; border-radius: 100px;
+  margin-bottom: 6px; letter-spacing: 0.5px;
   animation: fadeInDown 0.6s ease;
 }
 .hero-title {
@@ -612,6 +616,88 @@ body::before {
 .faq-answer.open { max-height: 200px; padding: 0 16px 14px; }
 
 /* ============================================
+   TOUCH SCREEN OPTIMIZATIONS
+============================================ */
+
+/* Prevent callout / selection on interactive elements */
+button, .tool-card, .nav-links a, .faq-question,
+.select-trigger, .action-btn, .exchange-btn,
+.swap-langs-btn, .translate-btn, .submit-btn,
+.lang-option, .feature-item {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Allow text selection inside text areas and inputs */
+textarea, input, .lang-search {
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: manipulation;
+}
+
+/* Fast tap response – remove 300ms delay on all touch elements */
+a, button, .tool-card, .faq-item, .lang-option,
+.select-trigger, .action-btn, .translate-btn {
+  touch-action: manipulation;
+}
+
+/* Touch press feedback – all interactive elements get a visible press state */
+.action-btn:active,
+.exchange-btn:active,
+.swap-langs-btn:active {
+  background: rgba(124, 58, 237, 0.2) !important;
+  transform: scale(0.92) !important;
+  transition: transform 0.08s ease, background 0.08s ease !important;
+}
+
+.translate-btn:active {
+  transform: scale(0.97) !important;
+  filter: brightness(0.92) !important;
+  transition: transform 0.08s ease !important;
+}
+
+.nav-links a:active {
+  background: rgba(124, 58, 237, 0.12) !important;
+  color: var(--primary) !important;
+}
+
+.tool-card:active {
+  transform: scale(0.97) !important;
+  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.15) !important;
+  transition: transform 0.1s ease, box-shadow 0.1s ease !important;
+}
+
+.lang-option:active {
+  background: rgba(124, 58, 237, 0.12) !important;
+}
+
+.faq-question:active {
+  background: rgba(124, 58, 237, 0.06) !important;
+}
+
+.select-trigger:active {
+  background: rgba(124, 58, 237, 0.1) !important;
+  border-color: var(--primary) !important;
+}
+
+.submit-btn:active {
+  transform: scale(0.97) translateY(0) !important;
+}
+
+/* Smooth momentum scrolling in dropdown lists */
+.lang-options {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Smooth momentum scrolling for all scrollable areas */
+body {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ============================================
    RESPONSIVE
 ============================================ */
 @media (max-width: 1024px) {
@@ -660,10 +746,17 @@ body::before {
   .features-row { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
   .feature-item { padding: 12px 14px; font-size: 12px; }
   
-  /* Increase touch targets for mobile */
-  .action-btn { width: 44px; height: 44px; font-size: 16px; }
-  .swap-langs-btn { width: 44px; height: 44px; font-size: 16px; }
-  .exchange-btn { width: 44px; height: 44px; font-size: 16px; }
+  /* Minimum 48px touch targets (Google Material guideline) */
+  .action-btn { width: 48px; height: 48px; font-size: 17px; border-radius: 10px; }
+  .swap-langs-btn { width: 48px; height: 48px; font-size: 17px; }
+  .exchange-btn { width: 48px; height: 48px; font-size: 17px; }
+  .nav-toggle { width: 48px; height: 48px; }
+  .nav-links a { padding: 14px 16px; font-size: 15px; border-radius: 10px; }
+  .select-trigger { padding: 13px 15px; min-height: 48px; }
+  .lang-option { padding: 14px 14px; min-height: 48px; }
+  .translate-btn { padding: 20px; font-size: 16px; }
+  .faq-question { padding: 18px 16px; min-height: 52px; }
+  .submit-btn { padding: 17px 28px; min-height: 52px; }
   
   /* Prevent iOS input zoom by ensuring font-size is at least 16px */
   .text-panel textarea, 
@@ -672,11 +765,15 @@ body::before {
   .form-group textarea, 
   .form-group select,
   .select-trigger { font-size: 16px; }
+
+  /* Increase spacing between touch targets */
+  .panel-actions { gap: 10px; }
+  .footer-links a { padding: 10px 6px; }
   
   .form-row { grid-template-columns: 1fr; }
   .content-card { padding: 22px 20px; }
   
-  .hero { padding: 75px 20px 10px; min-height: 5px; }
+  .hero { padding: 68px 16px 4px; min-height: 0; }
   .translator-section { padding: 0 16px 50px; }
   .page-header { padding: 100px 20px 40px; }
   .tools-grid-section { padding: 20px 16px 60px; }

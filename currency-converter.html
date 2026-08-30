@@ -291,13 +291,33 @@
     </div>
 
     <script>
-    // ─── NAVBAR ──────────────────────────────────
-    document.getElementById('navToggle').addEventListener('click', () => {
-        document.getElementById('navLinks').classList.toggle('open');
-    });
+    // ─── NAVBAR ────────────────────────────────────
+    const navbar    = document.getElementById('navbar');
+    const navLinks  = document.getElementById('navLinks');
+    const navToggle = document.getElementById('navToggle');
+    navToggle.addEventListener('click', () => { navLinks.classList.toggle('open'); });
+
+    let lastScrollY = window.scrollY;
+    let navHidden = false;
     window.addEventListener('scroll', () => {
-        document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
-    });
+        const curY = window.scrollY;
+        const isMob = window.innerWidth <= 768;
+        navbar.classList.toggle('scrolled', curY > 20);
+        if (isMob) {
+            if (curY < 60) {
+                navbar.classList.remove('navbar-hidden'); navHidden = false;
+            } else if (curY > lastScrollY + 6 && !navHidden) {
+                navbar.classList.add('navbar-hidden');
+                navLinks.classList.remove('open');
+                navHidden = true;
+            } else if (curY < lastScrollY - 4 && navHidden) {
+                navbar.classList.remove('navbar-hidden'); navHidden = false;
+            }
+        } else {
+            navbar.classList.remove('navbar-hidden'); navHidden = false;
+        }
+        lastScrollY = curY;
+    }, { passive: true });
 
     // ─── FAQ ─────────────────────────────────────
     const faqs = [

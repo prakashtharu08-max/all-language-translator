@@ -309,10 +309,104 @@ document.getElementById('toSpeakBtn').addEventListener('click', () => {
 });
 
 // ─── NAVBAR ───────────────────────────────────
-document.getElementById('navToggle').addEventListener('click', () => {
-  document.getElementById('navLinks').classList.toggle('open');
+const navbar    = document.getElementById('navbar');
+const navLinks  = document.getElementById('navLinks');
+const navToggle = document.getElementById('navToggle');
+
+// Toggle mobile menu
+navToggle.addEventListener('click', () => {
+  navLinks.classList.toggle('open');
 });
 
+// Auto-hide on scroll-down / auto-show on scroll-up (mobile)
+let lastScrollY   = window.scrollY;
+let isMobileNavHidden = false;
+
 window.addEventListener('scroll', () => {
-  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
-});
+  const currentY = window.scrollY;
+  const isMobile = window.innerWidth <= 768;
+
+  // Scrolled glass effect
+  navbar.classList.toggle('scrolled', currentY > 20);
+
+  if (isMobile) {
+    if (currentY < 60) {
+      // Near the top — always show
+      navbar.classList.remove('navbar-hidden');
+      isMobileNavHidden = false;
+    } else if (currentY > lastScrollY + 6 && !isMobileNavHidden) {
+      // Scrolling DOWN — hide navbar
+      navbar.classList.add('navbar-hidden');
+      navLinks.classList.remove('open'); // close mobile menu if open
+      isMobileNavHidden = true;
+    } else if (currentY < lastScrollY - 4 && isMobileNavHidden) {
+      // Scrolling UP — show navbar
+      navbar.classList.remove('navbar-hidden');
+      isMobileNavHidden = false;
+    }
+  } else {
+    // Desktop — always visible
+    navbar.classList.remove('navbar-hidden');
+    isMobileNavHidden = false;
+  }
+
+  lastScrollY = currentY;
+}, { passive: true });
+
+// Close mobile menu when tapping outside it
+document.addEventListener('touchstart', function(e) {
+  if (navLinks.classList.contains('open') &&
+      !navbar.contains(e.target)) {
+    navLinks.classList.remove('open');
+  }
+}, { passive: true });
+
+// --- SWIPE GESTURES ---
+(function() {
+  var touchStartX = 0;
+  var touchStartY = 0;
+
+  document.addEventListener('touchstart', function(e) {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener('touchend', function(e) {
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    var dy = e.changedTouches[0].clientY - touchStartY;
+    var absDx = Math.abs(dx);
+    var absDy = Math.abs(dy);
+    if (absDx < 50 || absDy > absDx * 0.7) return;
+    if (window.innerWidth > 768) return;
+
+    if (dx > 0 && touchStartX < 30) {
+      navLinks.classList.add('open');
+      navbar.classList.remove('navbar-hidden');
+      isMobileNavHidden = false;
+    } else if (dx < -60 && navLinks.classList.contains('open')) {
+      navLinks.classList.remove('open');
+    }
+  }, { passive: true });
+})();
+
+// --- TOUCH RIPPLE ON TRANSLATE BUTTON ---
+translateBtn.addEventListener('touchstart', function(e) {
+  var rect = this.getBoundingClientRect();
+  var x = e.touches[0].clientX - rect.left;
+  var y = e.touches[0].clientY - rect.top;
+  var ripple = document.createElement('span');
+  ripple.style.cssText =
+    'position:absolute;border-radius:50%;background:rgba(255,255,255,0.32);' +
+    'width:12px;height:12px;left:' + (x - 6) + 'px;top:' + (y - 6) + 'px;' +
+    'transform:scale(0);pointer-events:none;' +
+    'animation:rippleAnim 0.55s ease-out forwards;';
+  this.appendChild(ripple);
+  setTimeout(function(){ ripple.remove(); }, 600);
+}, { passive: true });
+
+if (!document.getElementById('rippleStyle')) {
+  var s = document.createElement('style');
+  s.id = 'rippleStyle';
+  s.textContent = '@keyframes rippleAnim{to{transform:scale(28);opacity:0;}}';
+  document.head.appendChild(s);
+}
